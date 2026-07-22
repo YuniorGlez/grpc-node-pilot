@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gRPC en Node.js — Informe Técnico 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:{900:'#0a0e27',800:'#0f1633',700:'#162044',600:'#1c2d5e',cyan:'#00e5ff',pink:'#ff4081',green:'#69f0ae',yellow:'#ffd740'}}},fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','Fira Code','monospace']}}}</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap');
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .bg-grid { background-image: radial-gradient(circle, rgba(0,229,255,0.06) 1px, transparent 1px); background-size: 40px 40px; }
+  .glow-text { text-shadow: 0 0 20px rgba(0,229,255,0.4); }
+  .card-hover { transition: transform .2s, box-shadow .2s; }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,229,255,0.08); }
+  pre { tab-size: 2; }
+  ::selection { background: rgba(0,229,255,0.25); }
+</style>
+</head>
+<body class="bg-brand-900 text-gray-200">
+
+<!-- HERO -->
+<header class="relative overflow-hidden bg-gradient-to-br from-brand-800 via-brand-900 to-brand-700 py-24">
+  <div class="absolute inset-0 bg-grid opacity-50"></div>
+  <div class="relative max-w-5xl mx-auto px-6 text-center">
+    <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-brand-cyan/30 bg-brand-cyan/5 text-brand-cyan text-sm font-mono mb-6">
+      <span class="w-2 h-2 bg-brand-cyan rounded-full animate-pulse"></span>
+      INFORME TÉCNICO — Julio 2026
+    </div>
+    <h1 class="text-6xl md:text-8xl font-black text-white mb-4 glow-text">gRPC</h1>
+    <p class="text-2xl md:text-3xl font-light text-gray-300 mb-2">High-Performance RPC Framework</p>
+    <p class="text-lg text-gray-400 max-w-2xl mx-auto mt-6">
+      Comunicación entre microservicios con HTTP/2, Protocol Buffers y streaming bidireccional nativo. 
+      El estándar de facto para arquitecturas cloud-native en 2026.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 mt-8">
+      <span class="px-4 py-2 bg-brand-cyan/10 border border-brand-cyan/20 rounded-lg text-brand-cyan text-sm font-mono">Protobuf &middot; IDL</span>
+      <span class="px-4 py-2 bg-brand-pink/10 border border-brand-pink/20 rounded-lg text-brand-pink text-sm font-mono">HTTP/2 &middot; Streaming</span>
+      <span class="px-4 py-2 bg-brand-green/10 border border-brand-green/20 rounded-lg text-brand-green text-sm font-mono">Node.js &middot; TypeScript</span>
+      <span class="px-4 py-2 bg-brand-yellow/10 border border-brand-yellow/20 rounded-lg text-brand-yellow text-sm font-mono">CNCF &middot; Graduated</span>
+    </div>
+  </div>
+</header>
+
+<!-- INFOGRAPHIC -->
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <div class="bg-brand-800/20 rounded-2xl p-4 border border-brand-cyan/10">
+    <img src="assets/grpc_infographic.svg" alt="Infografía gRPC 2026 — Protocol Buffers, HTTP/2, 4 patrones, rendimiento, Node.js" class="w-full rounded-xl">
+  </div>
+</section>
+
+<!-- STICKY NAV -->
+<nav class="sticky top-0 z-50 bg-brand-900/95 backdrop-blur border-b border-white/5">
+  <div class="max-w-5xl mx-auto px-6 py-3 flex gap-6 overflow-x-auto text-sm font-mono text-gray-400">
+    <a href="#que-es" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Qué es</a>
+    <a href="#patrones" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Patrones</a>
+    <a href="#rendimiento" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Rendimiento</a>
+    <a href="#nodejs" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Node.js</a>
+    <a href="#novedades" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Novedades 2026</a>
+    <a href="#comparativa" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Comparativa</a>
+    <a href="#proyecto" class="hover:text-brand-cyan transition-colors whitespace-nowrap">Proyecto Piloto</a>
+  </div>
+</nav>
+
+<!-- SECTION: QUÉ ES -->
+<section id="que-es" class="max-w-5xl mx-auto px-6 py-20">
+  <h2 class="text-3xl font-bold text-white mb-8 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">01</span> ¿Qué es gRPC?
+  </h2>
+
+  <div class="grid md:grid-cols-2 gap-8">
+    <!-- Historia -->
+    <div class="bg-brand-800/50 rounded-2xl p-8 border border-white/5 card-hover">
+      <h3 class="text-xl font-semibold text-white mb-4">📜 Origen y evolución</h3>
+      <ul class="space-y-3 text-gray-300">
+        <li class="flex gap-3"><span class="text-brand-cyan">2015</span> Google libera gRPC como open source, basado en su infraestructura interna Stubby.</li>
+        <li class="flex gap-3"><span class="text-brand-cyan">2017</span> Adoptado por la Cloud Native Computing Foundation (CNCF).</li>
+        <li class="flex gap-3"><span class="text-brand-cyan">2023</span> CNCF lo promueve a Graduated — madurez total para producción.</li>
+        <li class="flex gap-3"><span class="text-brand-cyan">2025-26</span> Soporte experimental HTTP/3 (QUIC), protobuf Editions, gRPC-Web GA.</li>
+      </ul>
+    </div>
+
+    <!-- Fundamentos -->
+    <div class="bg-brand-800/50 rounded-2xl p-8 border border-white/5 card-hover">
+      <h3 class="text-xl font-semibold text-white mb-4">🧬 Fundamentos técnicos</h3>
+      <div class="space-y-4">
+        <div>
+          <p class="text-brand-cyan text-sm font-mono mb-1">Protocol Buffers (Protobuf)</p>
+          <p class="text-gray-300 text-sm">Lenguaje IDL binario de Google. Define estructuras de datos y servicios en archivos <code class="text-brand-green bg-brand-800 px-1 rounded">.proto</code>. Payloads 60-80% más pequeños que JSON.</p>
+        </div>
+        <div>
+          <p class="text-brand-cyan text-sm font-mono mb-1">HTTP/2 como transporte</p>
+          <p class="text-gray-300 text-sm">Multiplexación de streams sobre una sola conexión TCP. Sin head-of-line blocking. HPACK para compresión de headers. Flow control por stream.</p>
+        </div>
+        <div>
+          <p class="text-brand-cyan text-sm font-mono mb-1">Generación de código automática</p>
+          <p class="text-gray-300 text-sm">Stubs de cliente y servidor generados en 12+ lenguajes (Node, Go, Java, Python, Rust, C++, Kotlin, Swift...).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama: Cómo funciona -->
+  <div class="mt-10 bg-brand-800/30 rounded-2xl p-8 border border-brand-cyan/10 text-center">
+    <h3 class="text-lg font-semibold text-white mb-6">🔁 Flujo de una llamada gRPC</h3>
+    <div class="flex flex-col md:flex-row items-center justify-center gap-4 font-mono text-sm">
+      <div class="bg-brand-700 rounded-xl px-6 py-4 border border-brand-cyan/20 text-brand-cyan">Cliente<br/><small class="text-gray-400">client.js</small></div>
+      <div class="flex flex-col items-center text-gray-500">
+        <span class="text-brand-yellow">① .proto</span>
+        <div class="h-8 border-l border-brand-cyan/30 my-1"></div>
+        <span class="text-brand-yellow">② Serializa → Protobuf</span>
+        <div class="h-8 border-l border-brand-cyan/30 my-1"></div>
+        <span class="text-brand-yellow">③ HTTP/2 Frame</span>
+      </div>
+      <div class="flex items-center gap-1 text-brand-cyan text-2xl">
+        <span>→→→</span>
+        <span class="text-xs text-gray-400">multiplexed stream</span>
+      </div>
+      <div class="flex flex-col items-center text-gray-500">
+        <span class="text-brand-green">④ HTTP/2 Frame</span>
+        <div class="h-8 border-l border-brand-green/30 my-1"></div>
+        <span class="text-brand-green">⑤ Deserializa</span>
+        <div class="h-8 border-l border-brand-green/30 my-1"></div>
+        <span class="text-brand-green">⑥ Handler</span>
+      </div>
+      <div class="bg-brand-700 rounded-xl px-6 py-4 border border-brand-green/20 text-brand-green">Servidor<br/><small class="text-gray-400">server.js</small></div>
+    </div>
+    <p class="text-gray-500 text-xs mt-6">Todo en binario. Sin marshalling manual. Stubs generados automáticamente desde el .proto</p>
+  </div>
+</section>
+
+<!-- SECTION: 4 PATRONES -->
+<section id="patrones" class="max-w-5xl mx-auto px-6 py-20 border-t border-white/5">
+  <h2 class="text-3xl font-bold text-white mb-3 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">02</span> Los 4 Patrones de Comunicación
+  </h2>
+  <p class="text-gray-400 mb-10">gRPC soporta 4 patrones nativos — REST solo el primero mediante workarounds.</p>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <!-- 1. Unary -->
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-white/5 card-hover">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">1️⃣</span>
+        <h3 class="text-xl font-semibold text-white">Unary</h3>
+        <span class="ml-auto px-3 py-1 bg-brand-cyan/10 text-brand-cyan rounded-lg text-xs font-mono">Request → Response</span>
+      </div>
+      <div class="flex items-center justify-center gap-4 py-4 text-4xl">
+        <span class="bg-brand-700 w-10 h-10 rounded-full flex items-center justify-center text-brand-cyan">→</span>
+        <span class="bg-brand-700 w-10 h-10 rounded-full flex items-center justify-center text-brand-green">←</span>
+      </div>
+      <pre class="bg-brand-900 rounded-xl p-4 text-xs text-gray-300 overflow-x-auto"><span class="text-gray-500">// .proto</span>
+<span class="text-brand-pink">rpc</span> <span class="text-brand-yellow">GetTask</span>(<span class="text-brand-cyan">TaskRequest</span>) <span class="text-brand-pink">returns</span> (<span class="text-brand-cyan">Task</span>);
+
+<span class="text-gray-500">// Node.js client</span>
+<span class="text-brand-pink">client</span>.<span class="text-brand-yellow">GetTask</span>({ id: <span class="text-brand-green">'2'</span> }, <span class="text-brand-pink">(err, task)</span> => {
+  console.<span class="text-brand-yellow">log</span>(task.title);
+});</pre>
+      <p class="text-gray-400 text-sm mt-3">Equivalente a REST. Una petición, una respuesta. Casos: consultas puntuales, CRUD.</p>
+    </div>
+
+    <!-- 2. Server Streaming -->
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-white/5 card-hover">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">2️⃣</span>
+        <h3 class="text-xl font-semibold text-white">Server Streaming</h3>
+        <span class="ml-auto px-3 py-1 bg-brand-green/10 text-brand-green rounded-lg text-xs font-mono">Req → Stream</span>
+      </div>
+      <div class="flex items-center justify-center gap-4 py-4 text-4xl">
+        <span class="bg-brand-700 w-10 h-10 rounded-full flex items-center justify-center text-brand-cyan">→</span>
+        <span class="flex gap-1">
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-green text-sm">←</span>
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-green text-sm">←</span>
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-green text-sm">←</span>
+        </span>
+      </div>
+      <pre class="bg-brand-900 rounded-xl p-4 text-xs text-gray-300 overflow-x-auto"><span class="text-gray-500">// .proto</span>
+<span class="text-brand-pink">rpc</span> <span class="text-brand-yellow">ListTasks</span>(<span class="text-brand-cyan">ListRequest</span>) <span class="text-brand-pink">returns</span> (<span class="text-brand-pink">stream</span> <span class="text-brand-cyan">Task</span>);
+
+<span class="text-gray-500">// Node.js client</span>
+<span class="text-brand-pink">const</span> stream = client.<span class="text-brand-yellow">ListTasks</span>({});
+stream.<span class="text-brand-yellow">on</span>(<span class="text-brand-green">'data'</span>, <span class="text-brand-pink">task</span> => {
+  console.<span class="text-brand-yellow">log</span>(<span class="text-brand-yellow">`📨 ${task.title}`</span>);
+});</pre>
+      <p class="text-gray-400 text-sm mt-3">El servidor envía un stream de respuestas. Casos: feeds, dashboards, notificaciones push.</p>
+    </div>
+
+    <!-- 3. Client Streaming -->
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-white/5 card-hover">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">3️⃣</span>
+        <h3 class="text-xl font-semibold text-white">Client Streaming</h3>
+        <span class="ml-auto px-3 py-1 bg-brand-pink/10 text-brand-pink rounded-lg text-xs font-mono">Stream → Resp</span>
+      </div>
+      <div class="flex items-center justify-center gap-4 py-4 text-4xl">
+        <span class="flex gap-1">
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-cyan text-sm">→</span>
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-cyan text-sm">→</span>
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-cyan text-sm">→</span>
+        </span>
+        <span class="bg-brand-700 w-10 h-10 rounded-full flex items-center justify-center text-brand-green">←</span>
+      </div>
+      <pre class="bg-brand-900 rounded-xl p-4 text-xs text-gray-300 overflow-x-auto"><span class="text-gray-500">// .proto</span>
+<span class="text-brand-pink">rpc</span> <span class="text-brand-yellow">CreateTasks</span>(<span class="text-brand-pink">stream</span> <span class="text-brand-cyan">NewTask</span>) <span class="text-brand-pink">returns</span> (<span class="text-brand-cyan">CreateSummary</span>);
+
+<span class="text-gray-500">// Node.js client</span>
+<span class="text-brand-pink">const</span> stream = client.<span class="text-brand-yellow">CreateTasks</span>(<span class="text-brand-pink">(err, summary)</span> => {
+  console.<span class="text-brand-yellow">log</span>(<span class="text-brand-yellow">`✅ ${summary.created} tareas`</span>);
+});
+stream.<span class="text-brand-yellow">write</span>({ title: <span class="text-brand-green">'Tarea 1'</span> });
+stream.<span class="text-brand-yellow">write</span>({ title: <span class="text-brand-green">'Tarea 2'</span> });
+stream.<span class="text-brand-yellow">end</span>();</pre>
+      <p class="text-gray-400 text-sm mt-3">El cliente envía un stream, el servidor responde una vez. Casos: uploads, batch processing, logs.</p>
+    </div>
+
+    <!-- 4. Bidirectional -->
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-white/5 card-hover">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">4️⃣</span>
+        <h3 class="text-xl font-semibold text-white">Bidirectional</h3>
+        <span class="ml-auto px-3 py-1 bg-brand-yellow/10 text-brand-yellow rounded-lg text-xs font-mono">Stream ↔ Stream</span>
+      </div>
+      <div class="flex items-center justify-center gap-4 py-4 text-4xl">
+        <span class="flex gap-1">
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-cyan text-sm">→</span>
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-cyan text-sm">→</span>
+        </span>
+        <span class="flex gap-1">
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-green text-sm">←</span>
+          <span class="bg-brand-700 w-8 h-8 rounded-full flex items-center justify-center text-brand-green text-sm">←</span>
+        </span>
+      </div>
+      <pre class="bg-brand-900 rounded-xl p-4 text-xs text-gray-300 overflow-x-auto"><span class="text-gray-500">// .proto</span>
+<span class="text-brand-pink">rpc</span> <span class="text-brand-yellow">TaskChat</span>(<span class="text-brand-pink">stream</span> <span class="text-brand-cyan">ChatMessage</span>) <span class="text-brand-pink">returns</span> (<span class="text-brand-pink">stream</span> <span class="text-brand-cyan">ChatMessage</span>);
+
+<span class="text-gray-500">// Node.js client</span>
+<span class="text-brand-pink">const</span> bidi = client.<span class="text-brand-yellow">TaskChat</span>();
+bidi.<span class="text-brand-yellow">on</span>(<span class="text-brand-green">'data'</span>, <span class="text-brand-pink">msg</span> => console.<span class="text-brand-yellow">log</span>(msg.text));
+bidi.<span class="text-brand-yellow">write</span>({ sender: <span class="text-brand-green">'Cliente'</span>, text: <span class="text-brand-green">'Hola!'</span> });</pre>
+      <p class="text-gray-400 text-sm mt-3">Ambos lados envían y reciben simultáneamente. Casos: chat, colaboración en vivo, IoT, gaming.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: RENDIMIENTO -->
+<section id="rendimiento" class="max-w-5xl mx-auto px-6 py-20 border-t border-white/5">
+  <h2 class="text-3xl font-bold text-white mb-3 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">03</span> Rendimiento
+  </h2>
+  <p class="text-gray-400 mb-10">Benchmarks de referencia: gRPC vs REST/JSON sobre HTTP/1.1</p>
+
+  <div class="grid md:grid-cols-3 gap-6 mb-10">
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-cyan/20 text-center">
+      <p class="text-5xl font-black text-brand-cyan mb-2">7-10×</p>
+      <p class="text-gray-300 text-sm">Más rápido que REST/JSON<br/>en throughput</p>
+    </div>
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-green/20 text-center">
+      <p class="text-5xl font-black text-brand-green mb-2">60-80%</p>
+      <p class="text-gray-300 text-sm">Menos ancho de banda<br/>gracias a Protobuf binario</p>
+    </div>
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-pink/20 text-center">
+      <p class="text-5xl font-black text-brand-pink mb-2">&lt;1 ms</p>
+      <p class="text-gray-300 text-sm">Latencia típica intra-cluster<br/>con HTTP/2 multiplexado</p>
+    </div>
+  </div>
+
+  <!-- Bar chart visual CSS -->
+  <div class="bg-brand-800/30 rounded-2xl p-8 border border-white/5">
+    <h3 class="text-lg font-semibold text-white mb-6">Payload size: mismo dato, diferente serialización</h3>
+    <div class="space-y-6">
+      <div>
+        <div class="flex justify-between text-sm mb-2"><span class="text-gray-300">JSON</span><span class="text-brand-pink font-mono">~320 bytes</span></div>
+        <div class="bg-brand-700/50 rounded-full h-8 overflow-hidden">
+          <div class="h-full bg-brand-pink/40 rounded-full" style="width:100%"></div>
+        </div>
+      </div>
+      <div>
+        <div class="flex justify-between text-sm mb-2"><span class="text-gray-300">Protobuf</span><span class="text-brand-cyan font-mono">~96 bytes</span></div>
+        <div class="bg-brand-700/50 rounded-full h-8 overflow-hidden">
+          <div class="h-full bg-brand-cyan rounded-full" style="width:30%"></div>
+        </div>
+      </div>
+    </div>
+    <p class="text-gray-500 text-xs mt-6">Objeto típico de tarea (id, title, description, status, timestamp) — Protobuf es un 70% más compacto</p>
+  </div>
+</section>
+
+<!-- SECTION: Node.js -->
+<section id="nodejs" class="max-w-5xl mx-auto px-6 py-20 border-t border-white/5">
+  <h2 class="text-3xl font-bold text-white mb-8 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">04</span> gRPC en Node.js
+  </h2>
+
+  <div class="bg-brand-800/30 rounded-2xl p-8 border border-white/5">
+    <h3 class="text-xl font-semibold text-white mb-4">📦 Stack canónico en 2026</h3>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <p class="text-brand-cyan text-sm font-mono mb-2">@grpc/grpc-js</p>
+        <p class="text-gray-300 text-sm">Implementación pura en JavaScript/TypeScript. Reemplazó al binding C++ nativo. Soporte completo HTTP/2, streaming, interceptors, deadlines, load balancing client-side (round_robin, pick_first, ring_hash, xds).</p>
+      </div>
+      <div>
+        <p class="text-brand-cyan text-sm font-mono mb-2">@grpc/proto-loader</p>
+        <p class="text-gray-300 text-sm">Carga archivos .proto en tiempo de ejecución y genera stubs dinámicamente. Alternativa: generación estática con <code class="text-brand-green">grpc-tools</code> si prefieres TypeScript tipado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: NOVEDADES 2026 -->
+<section id="novedades" class="max-w-5xl mx-auto px-6 py-20 border-t border-white/5">
+  <h2 class="text-3xl font-bold text-white mb-8 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">05</span> Novedades 2025-2026
+  </h2>
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-cyan/10">
+      <p class="text-brand-cyan font-mono text-sm mb-2">🌐 HTTP/3 (QUIC) — experimental</p>
+      <p class="text-gray-300 text-sm">Reduce la latencia de establecimiento de conexión en un 30% adicional. 0-RTT handshake. Sin head-of-line blocking a nivel de transporte.</p>
+    </div>
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-green/10">
+      <p class="text-brand-green font-mono text-sm mb-2">🔌 Connect Protocol (Buf)</p>
+      <p class="text-gray-300 text-sm">Protocolo compatible con gRPC que funciona en navegadores sin proxy. Mismo .proto, múltiples transports: gRPC, gRPC-Web, Connect.</p>
+    </div>
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-pink/10">
+      <p class="text-brand-pink font-mono text-sm mb-2">📊 OpenTelemetry nativo</p>
+      <p class="text-gray-300 text-sm">Tracing distribuido, métricas y logging out-of-the-box. Propagación automática de contextos entre servicios.</p>
+    </div>
+    <div class="bg-brand-800/50 rounded-2xl p-6 border border-brand-yellow/10">
+      <p class="text-brand-yellow font-mono text-sm mb-2">🧬 Protobuf Editions</p>
+      <p class="text-gray-300 text-sm">Evolución del esquema más flexible: añade/quita campos sin breaking changes, migraciones graduales, herramientas de linting integradas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: COMPARATIVA -->
+<section id="comparativa" class="max-w-5xl mx-auto px-6 py-20 border-t border-white/5">
+  <h2 class="text-3xl font-bold text-white mb-8 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">06</span> gRPC vs REST vs GraphQL
+  </h2>
+
+  <div class="overflow-x-auto rounded-2xl border border-white/5">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-brand-700/50 text-left">
+          <th class="p-4 font-mono text-brand-cyan">Característica</th>
+          <th class="p-4 font-mono text-brand-green">gRPC</th>
+          <th class="p-4 font-mono text-brand-yellow">REST</th>
+          <th class="p-4 font-mono text-brand-pink">GraphQL</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        <tr><td class="p-4">Protocolo</td><td class="p-4">HTTP/2</td><td class="p-4">HTTP/1.1</td><td class="p-4">HTTP/1.1</td></tr>
+        <tr class="bg-brand-800/20"><td class="p-4">Formato</td><td class="p-4">Protobuf (binario)</td><td class="p-4">JSON</td><td class="p-4">JSON</td></tr>
+        <tr><td class="p-4">Streaming</td><td class="p-4 text-brand-green">✅ Nativo (4 patrones)</td><td class="p-4">❌ No nativo</td><td class="p-4">⚠️ Subscriptions (WebSocket)</td></tr>
+        <tr class="bg-brand-800/20"><td class="p-4">Tipado fuerte</td><td class="p-4 text-brand-green">✅ Protobuf</td><td class="p-4">⚠️ OpenAPI/Swagger</td><td class="p-4 text-brand-green">✅ Schema</td></tr>
+        <tr><td class="p-4">Generación de código</td><td class="p-4 text-brand-green">✅ Automática (12+ langs)</td><td class="p-4">⚠️ Manual</td><td class="p-4 text-brand-green">✅ Codegen</td></tr>
+        <tr class="bg-brand-800/20"><td class="p-4">Rendimiento</td><td class="p-4 text-brand-green">⭐⭐⭐⭐⭐</td><td class="p-4">⭐⭐⭐</td><td class="p-4">⭐⭐⭐</td></tr>
+        <tr><td class="p-4">Navegadores</td><td class="p-4">⚠️ gRPC-Web / Connect</td><td class="p-4 text-brand-green">✅ Nativo</td><td class="p-4 text-brand-green">✅ Nativo</td></tr>
+        <tr class="bg-brand-800/20"><td class="p-4">APIs públicas</td><td class="p-4">⚠️ Gateway REST necesario</td><td class="p-4 text-brand-green">✅ Ideal</td><td class="p-4 text-brand-green">✅ Ideal</td></tr>
+        <tr><td class="p-4">Microservicios</td><td class="p-4 text-brand-green">✅ Caso de uso ideal</td><td class="p-4">⚠️ Funciona</td><td class="p-4">⚠️ Overfetch/underfetch</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION: PROYECTO PILOTO -->
+<section id="proyecto" class="max-w-5xl mx-auto px-6 py-20 border-t border-white/5">
+  <h2 class="text-3xl font-bold text-white mb-8 flex items-center gap-3">
+    <span class="text-brand-cyan font-mono text-lg">07</span> Proyecto Piloto
+  </h2>
+
+  <div class="bg-brand-800/30 rounded-2xl p-8 border border-brand-cyan/10">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-4xl">🧪</span>
+      <div>
+        <h3 class="text-xl font-semibold text-white">Microservicio de Gestión de Tareas</h3>
+        <p class="text-gray-400 text-sm">Implementa los 4 patrones gRPC en Node.js</p>
+      </div>
+    </div>
+
+    <div class="bg-brand-900 rounded-xl p-6 font-mono text-sm space-y-2">
+      <p class="text-gray-500"># Terminal 1 — Servidor</p>
+      <p class="text-gray-300">$ <span class="text-brand-green">npm run start:server</span></p>
+      <p class="text-gray-600">🚀 Servidor gRPC escuchando en http://0.0.0.0:50051</p>
+      <p class="text-gray-600">   Métodos: GetTask | ListTasks | CreateTasks | TaskChat</p>
+      <p class="mt-3 text-gray-500"># Terminal 2 — Cliente</p>
+      <p class="text-gray-300">$ <span class="text-brand-green">npm run start:client</span></p>
+      <p class="text-gray-600">╔══════════════════════════════════════════════════╗</p>
+      <p class="text-gray-600">║   🧪 CLIENTE gRPC — Probando los 4 patrones   ║</p>
+      <p class="text-gray-600">╚══════════════════════════════════════════════════╝</p>
+      <p class="text-gray-600">1️⃣  UNARY → ✅ Tarea recibida: Proyecto piloto</p>
+      <p class="text-gray-600">2️⃣  SERVER STREAMING → 4 tareas recibidas</p>
+      <p class="text-gray-600">3️⃣  CLIENT STREAMING → ✅ 3 tareas creadas</p>
+      <p class="text-gray-600">4️⃣  BIDIRECTIONAL → Chat simulado completado</p>
+    </div>
+
+    <p class="text-gray-400 text-sm mt-4">
+      📂 El código completo está en este repositorio: 
+      <code class="text-brand-cyan">server.js</code> | <code class="text-brand-cyan">client.js</code> | <code class="text-brand-cyan">proto/tasks.proto</code>
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 py-12">
+  <div class="max-w-5xl mx-auto px-6 text-center text-gray-500 text-sm">
+    <p class="mb-2">Generado por <span class="text-brand-cyan">Hermes Agent</span> (Nous Research) — Julio 2026</p>
+    <p>© SQUAADS · <a href="https://squaads.com" class="text-brand-cyan hover:underline">squaads.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package tasks;
+
+// ─── Servicio de gestión de tareas ───
+// Muestra los 4 patrones gRPC: Unary, Server Streaming, Client Streaming, Bidirectional
+service TaskService {
+  // Unary: una petición → una respuesta
+  rpc GetTask(TaskRequest) returns (Task);
+
+  // Server Streaming: una petición → stream de respuestas
+  rpc ListTasks(ListRequest) returns (stream Task);
+
+  // Client Streaming: stream de peticiones → una respuesta
+  rpc CreateTasks(stream NewTask) returns (CreateSummary);
+
+  // Bidirectional Streaming: stream ↔ stream (chat en tiempo real)
+  rpc TaskChat(stream ChatMessage) returns (stream ChatMessage);
+}
+
+// ─── Mensajes ───
+
+message Task {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  TaskStatus status = 4;
+  string created_at = 5;
+}
+
+message TaskRequest {
+  string id = 1;
+}
+
+message ListRequest {
+  TaskStatus filter = 1;  // vacío = todas
+}
+
+message NewTask {
+  string title = 1;
+  string description = 2;
+}
+
+message CreateSummary {
+  int32 created = 1;
+  repeated string ids = 2;
+}
+
+message ChatMessage {
+  string sender = 1;
+  string text = 2;
+  string timestamp = 3;
+}
+
+enum TaskStatus {
+  PENDING = 0;
+  IN_PROGRESS = 1;
+  COMPLETED = 2;
+}

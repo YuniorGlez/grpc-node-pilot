@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a0e27"/>
+      <stop offset="50%" stop-color="#0f1633"/>
+      <stop offset="100%" stop-color="#162044"/>
+    </linearGradient>
+    <linearGradient id="cyan-glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <g opacity="0.03">
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="1.5" fill="#00e5ff"/>
+    </pattern>
+    <rect width="1200" height="675" fill="url(#grid)"/>
+  </g>
+
+  <!-- Title -->
+  <text x="60" y="65" font-size="52" font-weight="900" fill="#00e5ff" filter="url(#glow)">gRPC</text>
+  <text x="60" y="95" font-size="18" fill="#8088a0" font-weight="400">High-Performance RPC Framework · CNCF Graduated · Node.js 2026</text>
+
+  <!-- Tag line -->
+  <rect x="60" y="112" width="1080" height="1" fill="#00e5ff" opacity="0.15"/>
+
+  <!-- ===== ROW 1: Core Architecture ===== -->
+  <!-- Left: Protobuf -->
+  <rect x="60" y="138" width="340" height="145" rx="12" fill="#0a0e27" stroke="#00e5ff" stroke-opacity="0.15" stroke-width="1"/>
+  <text x="85" y="168" font-size="16" font-weight="700" fill="#00e5ff">🧬 Protocol Buffers (Protobuf)</text>
+  <text x="85" y="193" font-size="13" fill="#8088a0">Serialización binaria de Google · IDL .proto</text>
+  <text x="85" y="215" font-size="13" fill="#8088a0">Payloads <tspan font-weight="700" fill="#69f0ae">60–80%</tspan> más pequeños que JSON</text>
+  <text x="85" y="237" font-size="13" fill="#8088a0">Tipado fuerte · Evolución de esquema sin break</text>
+  <text x="85" y="259" font-size="12" fill="#505870" font-family="JetBrains Mono, monospace">message Task { string id = 1; ... }</text>
+
+  <!-- Center: HTTP/2 -->
+  <rect x="430" y="138" width="340" height="145" rx="12" fill="#0a0e27" stroke="#69f0ae" stroke-opacity="0.15" stroke-width="1"/>
+  <text x="455" y="168" font-size="16" font-weight="700" fill="#69f0ae">⚡ HTTP/2 Transport</text>
+  <text x="455" y="193" font-size="13" fill="#8088a0">Multiplexación de streams en una conexión TCP</text>
+  <text x="455" y="215" font-size="13" fill="#8088a0">Compresión de headers (HPACK)</text>
+  <text x="455" y="237" font-size="13" fill="#8088a0">Control de flujo por stream</text>
+  <text x="455" y="259" font-size="12" fill="#505870" font-family="JetBrains Mono, monospace">HTTP/3 (QUIC) en experimental 2026</text>
+
+  <!-- Right: Generation -->
+  <rect x="800" y="138" width="340" height="145" rx="12" fill="#0a0e27" stroke="#ff4081" stroke-opacity="0.15" stroke-width="1"/>
+  <text x="825" y="168" font-size="16" font-weight="700" fill="#ff4081">🔧 Generación de Código</text>
+  <text x="825" y="193" font-size="13" fill="#8088a0">Stubs de cliente y servidor automáticos</text>
+  <text x="825" y="215" font-size="13" fill="#8088a0">Soporte en <tspan font-weight="700" fill="#ffd740">12+ lenguajes</tspan></text>
+  <text x="825" y="237" font-size="13" fill="#8088a0">Node, Go, Rust, Python, Java, Kotlin, C++, Swift…</text>
+  <text x="825" y="259" font-size="12" fill="#505870" font-family="JetBrains Mono, monospace">@grpc/grpc-js + @grpc/proto-loader</text>
+
+  <!-- ===== ROW 2: 4 Patterns ===== -->
+  <text x="60" y="318" font-size="18" font-weight="700" fill="#fff">📡 Los 4 Patrones de Comunicación</text>
+
+  <!-- Pattern 1: Unary -->
+  <rect x="60" y="338" width="255" height="135" rx="10" fill="#0a0e27" stroke="#00e5ff" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="102" cy="372" r="18" fill="#0a0e27" stroke="#00e5ff" stroke-width="1.5"/>
+  <text x="102" y="377" font-size="16" font-weight="800" fill="#00e5ff" text-anchor="middle">1</text>
+  <text x="132" y="376" font-size="15" font-weight="700" fill="#fff">Unary</text>
+  <text x="85" y="402" font-size="12" fill="#8088a0">RPC clásica</text>
+  <!-- Arrow diagram -->
+  <line x1="115" y1="420" x2="180" y2="420" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+  <polygon points="180,415 192,420 180,425" fill="#00e5ff" opacity="0.7"/>
+  <line x1="180" y1="440" x2="115" y2="440" stroke="#69f0ae" stroke-width="2" opacity="0.7"/>
+  <polygon points="115,435 103,440 115,445" fill="#69f0ae" opacity="0.7"/>
+  <text x="148" y="456" font-size="10" fill="#505870" text-anchor="middle">Request/Response</text>
+
+  <!-- Pattern 2: Server Streaming -->
+  <rect x="335" y="338" width="255" height="135" rx="10" fill="#0a0e27" stroke="#69f0ae" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="377" cy="372" r="18" fill="#0a0e27" stroke="#69f0ae" stroke-width="1.5"/>
+  <text x="377" y="377" font-size="16" font-weight="800" fill="#69f0ae" text-anchor="middle">2</text>
+  <text x="407" y="376" font-size="15" font-weight="700" fill="#fff">Server Stream</text>
+  <text x="360" y="402" font-size="12" fill="#8088a0">Feed / Dashboard / Push</text>
+  <!-- Arrow diagram -->
+  <line x1="390" y1="420" x2="455" y2="420" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+  <polygon points="455,415 467,420 455,425" fill="#00e5ff" opacity="0.7"/>
+  <line x1="455" y1="435" x2="390" y2="435" stroke="#69f0ae" stroke-width="2" opacity="0.7"/>
+  <line x1="455" y1="441" x2="390" y2="441" stroke="#69f0ae" stroke-width="2" opacity="0.7"/>
+  <line x1="455" y1="447" x2="390" y2="447" stroke="#69f0ae" stroke-width="2" opacity="0.7"/>
+  <polygon points="390,430 378,441 390,452" fill="#69f0ae" opacity="0.7" transform="scale(1,-1) translate(0,-882)"/>
+  <text x="423" y="456" font-size="10" fill="#505870" text-anchor="middle">1 req → N resp</text>
+
+  <!-- Pattern 3: Client Streaming -->
+  <rect x="610" y="338" width="255" height="135" rx="10" fill="#0a0e27" stroke="#ff4081" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="652" cy="372" r="18" fill="#0a0e27" stroke="#ff4081" stroke-width="1.5"/>
+  <text x="652" y="377" font-size="16" font-weight="800" fill="#ff4081" text-anchor="middle">3</text>
+  <text x="682" y="376" font-size="15" font-weight="700" fill="#fff">Client Stream</text>
+  <text x="635" y="402" font-size="12" fill="#8088a0">Upload / Batch / Logs</text>
+  <line x1="730" y1="415" x2="665" y2="415" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+  <line x1="730" y1="421" x2="665" y2="421" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+  <line x1="730" y1="427" x2="665" y2="427" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+  <polygon points="730,410 742,421 730,432" fill="#00e5ff" opacity="0.7"/>
+  <line x1="665" y1="445" x2="730" y2="445" stroke="#ff4081" stroke-width="2" opacity="0.7"/>
+  <polygon points="730,440 742,445 730,450" fill="#ff4081" opacity="0.7"/>
+  <text x="698" y="456" font-size="10" fill="#505870" text-anchor="middle">N req → 1 resp</text>
+
+  <!-- Pattern 4: Bidirectional -->
+  <rect x="885" y="338" width="255" height="135" rx="10" fill="#0a0e27" stroke="#ffd740" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="927" cy="372" r="18" fill="#0a0e27" stroke="#ffd740" stroke-width="1.5"/>
+  <text x="927" y="377" font-size="16" font-weight="800" fill="#ffd740" text-anchor="middle">4</text>
+  <text x="957" y="376" font-size="15" font-weight="700" fill="#fff">Bidirectional</text>
+  <text x="910" y="402" font-size="12" fill="#8088a0">Chat / Colab / IoT</text>
+  <!-- Arrow diagram -->
+  <line x1="945" y1="418" x2="1010" y2="418" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+  <polygon points="1010,413 1022,418 1010,423" fill="#00e5ff" opacity="0.7"/>
+  <line x1="1010" y1="438" x2="945" y2="438" stroke="#ffd740" stroke-width="2" opacity="0.7"/>
+  <polygon points="945,433 933,438 945,443" fill="#ffd740" opacity="0.7"/>
+  <text x="978" y="456" font-size="10" fill="#505870" text-anchor="middle">Stream ↔ Stream</text>
+
+  <!-- ===== ROW 3: Performance ===== -->
+  <rect x="60" y="498" width="520" height="152" rx="12" fill="#0a0e27" stroke="#00e5ff" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="85" y="528" font-size="16" font-weight="700" fill="#fff">📊 Rendimiento</text>
+
+  <text x="85" y="558" font-size="13" fill="#8088a0">Payload: mismo dato (task)</text>
+  <!-- JSON bar -->
+  <rect x="85" y="568" width="100" height="18" rx="4" fill="#ff4081" opacity="0.35"/>
+  <text x="195" y="581" font-size="12" fill="#ff4081" font-family="JetBrains Mono, monospace">JSON ~320 bytes</text>
+  <!-- Protobuf bar -->
+  <rect x="85" y="594" width="30" height="18" rx="4" fill="#00e5ff"/>
+  <text x="125" y="607" font-size="12" fill="#00e5ff" font-family="JetBrains Mono, monospace">Protobuf ~96 bytes</text>
+
+  <text x="85" y="640" font-size="12" fill="#505870" font-family="JetBrains Mono, monospace">7–10× más rápido | 60–80% menos ancho de banda | &lt;1ms intra-cluster</text>
+
+  <!-- Right: Node.js 2026 -->
+  <rect x="610" y="498" width="530" height="152" rx="12" fill="#0a0e27" stroke="#69f0ae" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="635" y="528" font-size="16" font-weight="700" fill="#fff">🟢 Node.js Ecosystem 2026</text>
+  <text x="635" y="558" font-size="13" fill="#8088a0"><tspan font-weight="700" fill="#00e5ff">@grpc/grpc-js</tspan> — implementación JS pura, HTTP/2 nativo, streaming, interceptors</text>
+  <text x="635" y="580" font-size="13" fill="#8088a0"><tspan font-weight="700" fill="#00e5ff">@grpc/proto-loader</tspan> — carga .proto dinámico en tiempo de ejecución</text>
+  <text x="635" y="602" font-size="13" fill="#8088a0"><tspan font-weight="700" fill="#ffd740">Connect Protocol</tspan> (Buf) — gRPC en navegadores sin proxy, mismo .proto</text>
+  <text x="635" y="624" font-size="13" fill="#8088a0"><tspan font-weight="700" fill="#ff4081">OpenTelemetry</tspan> — tracing distribuido out-of-the-box</text>
+  <text x="635" y="646" font-size="12" fill="#505870" font-family="JetBrains Mono, monospace">npm install @grpc/grpc-js @grpc/proto-loader</text>
+
+  <!-- Footer -->
+  <rect x="60" y="112" width="1080" height="1" fill="#00e5ff" opacity="0.15"/>
+  <text x="600" y="670" font-size="11" fill="#505870" text-anchor="middle">© SQUAADS · Hermes Agent (Nous Research) · Julio 2026</text>
+</svg>

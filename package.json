@@ -1,0 +1,16 @@
+{
+  "name": "grpc-node-pilot",
+  "version": "1.0.0",
+  "description": "Proyecto piloto gRPC en Node.js — microservicio de gestión de tareas con streaming bidireccional",
+  "main": "server.js",
+  "scripts": {
+    "start:server": "node server.js",
+    "start:client": "node client.js"
+  },
+  "keywords": ["grpc", "protobuf", "microservices", "nodejs", "http2"],
+  "license": "MIT",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.0",
+    "@grpc/proto-loader": "^0.7.13"
+  }
+}
